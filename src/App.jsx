@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { supabase } from "./supabase";
+import { supabase, supabaseReady } from "./supabase";
 
 /* ============================================================
    EETBEWUST — one-page landing
@@ -113,6 +113,7 @@ function SignupForm({ id, cta, done, type, placeholder = "Je e-mailadres", accen
   const submit = async () => {
     const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     if (!ok) { setState("err"); return; }
+    if (!supabaseReady || !supabase) { setState("noconn"); return; }
     setState("busy");
     const { error } = await supabase
       .from("signups")
@@ -170,6 +171,11 @@ function SignupForm({ id, cta, done, type, placeholder = "Je e-mailadres", accen
       {state === "err" && (
         <div style={{ color: C.terraDeep, fontSize: 13, marginTop: 8 }}>
           Vul een geldig e-mailadres in om verder te gaan.
+        </div>
+      )}
+      {state === "noconn" && (
+        <div style={{ color: C.terraDeep, fontSize: 13, marginTop: 8 }}>
+          Inschrijven lukt nu even niet. Probeer het later opnieuw.
         </div>
       )}
     </div>
